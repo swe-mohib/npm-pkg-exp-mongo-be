@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: <%= projectName %>-app
+    restart: unless-stopped
+    ports:
+      - '${PORT:-5000}:${PORT:-5000}'
+    env_file:
+      - .env
+    depends_on:
+      - mongo
+    environment:
+      - MONGODB_URI=mongodb://mongo:27017/<%= projectName %>
+    networks:
+      - app-network
+
+  mongo:
+    image: mongo:7
+    container_name: <%= projectName %>-mongo
+    restart: unless-stopped
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - app-network
+
+volumes:
+  mongo-data:
+
+networks:
+  app-network:
+    driver: bridge
